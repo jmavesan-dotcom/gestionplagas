@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GestiónPlagas Pro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;color:#1a1a1a;background:#F0F4F8;min-height:100vh}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#config-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:linear-gradient(135deg,#0F4C75,#1B6CA8)}
+.config-card{background:#fff;border-radius:20px;padding:2.5rem;width:100%;max-width:540px;box-shadow:0 24px 64px rgba(0,0,0,0.25)}
+.cfg-logo{display:flex;align-items:center;gap:12px;margin-bottom:2rem}
+.cfg-logo-icon{width:48px;height:48px;background:#0F4C75;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.cfg-logo-icon i{color:#fff;font-size:26px}
+.cfg-title{font-size:22px;font-weight:700;color:#111}
+.cfg-sub{font-size:13px;color:#6b7280;margin-top:2px}
+.step-box{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.step-hdr{display:flex;align-items:center;gap:10px;margin-bottom:.5rem;font-weight:600;font-size:14px;color:#111}
+.step-num{width:26px;height:26px;border-radius:50%;background:#0F4C75;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-desc{font-size:13px;color:#6b7280;line-height:1.7;margin-left:36px}
+.step-desc a{color:#0F4C75;font-weight:500;text-decoration:none}
+.step-desc a:hover{text-decoration:underline}
+.step-desc code{background:#e5e7eb;padding:1px 5px;border-radius:4px;font-size:12px;color:#374151}
+.cfg-input{width:100%;padding:11px 13px;border:1.5px solid #d1d5db;border-radius:10px;font-size:14px;font-family:inherit;margin-top:10px;color:#111;background:#fff;transition:border-color .15s}
+.cfg-input:focus{outline:none;border-color:#0F4C75;box-shadow:0 0 0 3px rgba(15,76,117,.12)}
+.cfg-btn{width:100%;padding:13px;border-radius:10px;background:#0F4C75;color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:1.25rem;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.cfg-btn:hover{background:#1B6CA8}
+.cfg-btn:disabled{opacity:.6;cursor:not-allowed}
+.cfg-err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:.875rem 1rem;color:#991b1b;font-size:13px;margin-top:.875rem;display:none;line-height:1.5}
+.cfg-ok{background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:.875rem 1rem;color:#14532d;font-size:13px;margin-top:.875rem;display:none}
+#app-screen{display:none;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:225px;min-width:225px;background:#0F4C75;display:flex;flex-direction:column;min-height:100vh;position:fixed;top:0;left:0;bottom:0;z-index:10}
+.logo-area{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.logo-text{color:#fff;font-size:15px;font-weight:600}
+.logo-sub{color:rgba(255,255,255,.5);font-size:11px;margin-top:2px}
+.nav{padding:1rem 0;flex:1}
+.nav-section{padding:.25rem 1.25rem;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase;margin-top:.75rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 1.25rem;cursor:pointer;font-size:13px;color:rgba(255,255,255,.65);transition:all .15s;border-left:3px solid transparent;margin:1px 0;user-select:none}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:#F4A261}
+.sidebar-footer{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:rgba(255,255,255,.4)}
+.sidebar-footer a{color:rgba(255,255,255,.6);text-decoration:none;cursor:pointer}
+.sidebar-footer a:hover{color:#fff}
+.main-wrap{margin-left:225px;flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:5}
+.topbar-title{font-size:16px;font-weight:600;color:#111}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.sync-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.sync-ok{background:#dcfce7;color:#14532d}
+.sync-err{background:#fef2f2;color:#991b1b}
+.sync-ing{background:#fef3c7;color:#92400e}
+.content{padding:1.5rem;flex:1}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .15s;color:#374151;white-space:nowrap;font-family:inherit}
+.btn:hover{background:#f9fafb}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:#0F4C75;color:#fff;border-color:#0F4C75}
+.btn-primary:hover{background:#1B6CA8;border-color:#1B6CA8}
+.btn-accent{background:#1B998B;color:#fff;border-color:#1B998B}
+.btn-accent:hover{background:#157a6e}
+.btn-danger{background:#DC2626;color:#fff;border-color:#DC2626}
+.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.btn-ghost{border:none;background:transparent;color:#6b7280;font-family:inherit}
+.btn-ghost:hover{background:#f3f4f6;color:#111}
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:.875rem}
+.stat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.stat-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.stat-num{font-size:24px;font-weight:700;line-height:1;color:#111}
+.stat-label{font-size:11px;color:#6b7280;margin-top:2px}
+.search-bar{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem 1rem;display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.search-bar input{border:none;background:transparent;font-size:14px;color:#111;flex:1;min-width:150px;outline:none;font-family:inherit}
+.search-bar input::placeholder{color:#9ca3af}
+.search-bar select{border:none;background:transparent;font-size:13px;color:#6b7280;cursor:pointer;outline:none;font-family:inherit}
+.vsep{width:1px;height:20px;background:#e5e7eb;flex-shrink:0}
+.client-grid{display:flex;flex-direction:column;gap:6px}
+.client-row{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.875rem 1rem;display:flex;align-items:center;gap:12px;transition:all .15s}
+.client-row:hover{border-color:#9ca3af;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.client-avatar{width:38px;height:38px;border-radius:10px;background:#dbeafe;color:#1e40af;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.client-main{flex:1;min-width:0;cursor:pointer}
+.client-name{font-weight:600;font-size:14px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-loc{font-size:12px;color:#6b7280;margin-top:2px;display:flex;align-items:center;gap:4px}
+.client-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500}
+.b-plagas{background:#e0e7ff;color:#3730a3}.b-legionela{background:#d1fae5;color:#065f46}.b-muestras{background:#fef3c7;color:#92400e}.b-higiene{background:#f3e8ff;color:#6b21a8}.b-bacterio{background:#dcfce7;color:#14532d}.b-mosquitos{background:#fce7f3;color:#9d174d}.b-puntual{background:#fef9c3;color:#854d0e}.b-aviso{background:#fee2e2;color:#991b1b}
+.client-actions{display:flex;gap:4px;flex-shrink:0}
+.page{display:none}.page.active{display:block}
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;z-index:500;padding:2rem 1rem;overflow-y:auto}
+.modal{background:#fff;border-radius:16px;border:1px solid #e5e7eb;width:100%;max-width:720px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-sm{max-width:440px}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:16px 16px 0 0}
+.modal-head-title{font-size:16px;font-weight:600;color:#111}
+.modal-body{padding:1.5rem;background:#fff}
+.modal-foot{padding:1rem 1.5rem;border-top:1px solid #e5e7eb;display:flex;gap:8px;justify-content:flex-end;background:#f9fafb;border-radius:0 0 16px 16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg-full{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.05em}
+.form-input{padding:9px 11px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff;color:#111;font-family:inherit;width:100%;transition:border-color .15s}
+.form-input:focus{outline:none;border-color:#0F4C75;box-shadow:0 0 0 3px rgba(15,76,117,.1)}
+.section-sep{margin:1.25rem 0 .75rem;padding-bottom:.5rem;border-bottom:1px solid #e5e7eb;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.section-sep i{font-size:15px;color:#0F4C75}
+.serv-block{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.serv-block.active{border-color:#3b82f6}
+.serv-header{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;background:#fff;user-select:none}
+.serv-header:hover{background:#f9fafb}
+.serv-block.active .serv-header{background:#eff6ff}
+.serv-icon-sm{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.serv-name{font-size:13px;font-weight:500;color:#374151;flex:1}
+.serv-freq-area{padding:10px 14px 14px 52px;background:#f8fafc;border-top:1px solid #e5e7eb;display:none}
+.serv-block.active .serv-freq-area{display:block}
+.freq-mini{display:flex;flex-wrap:wrap;gap:5px}
+.fq{padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;background:#fff;color:#6b7280;transition:all .15s;font-family:inherit}
+.fq:hover{border-color:#0F4C75;color:#0F4C75}
+.fq.sel{background:#0F4C75;border-color:#0F4C75;color:#fff}
+.month-controls{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem 1rem;display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.month-controls select{border:1px solid #d1d5db;border-radius:6px;padding:5px 8px;font-size:13px;background:#fff;color:#374151;font-family:inherit}
+.ctrl-sep{width:1px;height:24px;background:#e5e7eb;flex-shrink:0}
+.ctrl-label{font-size:12px;color:#6b7280;font-weight:500;white-space:nowrap}
+.vis-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.vs-card{border-radius:10px;padding:.875rem 1rem}
+.vs-card.total{background:#dbeafe}.vs-card.done{background:#d1fae5}.vs-card.pend{background:#fef3c7}
+.vs-num{font-size:22px;font-weight:700;line-height:1}
+.vs-lbl{font-size:11px;margin-top:2px;font-weight:500}
+.vs-card.total .vs-num{color:#1e40af}.vs-card.total .vs-lbl{color:#1d4ed8}
+.vs-card.done .vs-num{color:#065f46}.vs-card.done .vs-lbl{color:#047857}
+.vs-card.pend .vs-num{color:#92400e}.vs-card.pend .vs-lbl{color:#b45309}
+.vis-row{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.875rem 1rem;display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.vis-row:hover{border-color:#d1d5db}
+.vis-row.done{opacity:.5}
+.vis-date-badge{background:#dbeafe;border-radius:8px;padding:6px 10px;text-align:center;min-width:48px;flex-shrink:0}
+.vdb-day{font-size:18px;font-weight:700;color:#1e40af;line-height:1}
+.vdb-mes{font-size:10px;color:#3b82f6;text-transform:uppercase;font-weight:600}
+.vdb-dia{font-size:9px;color:#6b7280;margin-top:1px}
+.vis-info{flex:1;min-width:0}
+.vis-name{font-weight:600;font-size:14px;color:#111}
+.vis-meta{font-size:12px;color:#6b7280;margin-top:1px}
+.vis-servs{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.vis-tec-row{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.vis-tec-pill{display:inline-flex;align-items:center;gap:4px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:20px;padding:3px 8px;font-size:11px;color:#0369a1;font-weight:500}
+.vis-tec-pill button{background:none;border:none;cursor:pointer;color:#0369a1;font-size:14px;line-height:1;padding:0 0 0 2px}
+.vis-tec-select{border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:12px;background:#fff;color:#374151;font-family:inherit;cursor:pointer}
+.vis-status-btns{display:flex;gap:6px;flex-shrink:0;align-items:flex-start;flex-direction:column}
+.stbtn{padding:5px 10px;border-radius:20px;border:1.5px solid;cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;background:transparent;font-family:inherit;white-space:nowrap}
+.stbtn-done{border-color:#16a34a;color:#16a34a}.stbtn-done.on{background:#dcfce7}
+.stbtn-pend{border-color:#d97706;color:#d97706}.stbtn-pend.on{background:#fef3c7}
+.tec-row{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:1rem;display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.tec-avatar{width:40px;height:40px;border-radius:10px;background:#0F4C75;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.route-item{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.875rem 1rem;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.route-num{width:30px;height:30px;border-radius:50%;background:#0F4C75;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.check-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:4px;font-size:13px;color:#374151;background:#fff;cursor:pointer}
+.check-row input[type=checkbox]{width:auto;accent-color:#0F4C75}
+.import-zone{border:2px dashed #d1d5db;border-radius:12px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .15s;background:#fff}
+.import-zone:hover,.import-zone.dragover{border-color:#0F4C75;background:#eff6ff}
+.empty{text-align:center;padding:3rem;color:#6b7280}
+.empty i{font-size:44px;margin-bottom:.75rem;display:block;color:#d1d5db}
+.toggle-check{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:#374151}
+.toggle-check input{accent-color:#0F4C75;width:14px;height:14px}
+.info-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;background:#dbeafe;color:#1e40af}
+.panel-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.25rem}
+.alert-red{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:.875rem 1rem;color:#991b1b;font-size:13px;margin-bottom:1rem;display:flex;align-items:flex-start;gap:8px}
+.loading-wrap{position:fixed;inset:0;background:rgba(255,255,255,.88);display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px}
+.loading-wrap.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#0F4C75;border-radius:50%;animation:spin .8s linear infinite}
+.loading-txt{font-size:14px;color:#0F4C75;font-weight:500}
+
+.b-puntual{background:#fef9c3;color:#854d0e}
+.b-aviso{background:#fee2e2;color:#991b1b}
+.punt-row{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.875rem 1rem;display:flex;align-items:center;gap:12px;margin-bottom:6px;transition:all .15s}
+.punt-row:hover{border-color:#9ca3af}
+.punt-row.done{opacity:.5}
+.aviso-row{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.875rem 1rem;display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.aviso-row.resuelto{opacity:.45}
+.aviso-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.aviso-urgente .aviso-icon{background:#fee2e2;color:#dc2626}
+.aviso-normal .aviso-icon{background:#fef3c7;color:#d97706}
+.aviso-info .aviso-icon{background:#dbeafe;color:#1d4ed8}
+</style>
+</head>
+<body>
+
+<div class="loading-wrap" id="loading-wrap">
+  <div class="spinner"></div>
+  <div class="loading-txt" id="loading-txt">Conectando...</div>
+</div>
+
+<!-- CONFIG -->
+<div id="config-screen">
+  <div class="config-card">
+    <div class="cfg-logo">
+      <div class="cfg-logo-icon"><i class="ti ti-shield-check"></i></div>
+      <div><div class="cfg-title">GestiónPlagas Pro</div><div class="cfg-sub">Configuración de acceso compartido</div></div>
+    </div>
+    <div class="step-box">
+      <div class="step-hdr"><span class="step-num">1</span> Crea la Google Sheet</div>
+      <div class="step-desc">Ve a <a href="https://sheets.new" target="_blank">sheets.new</a> y crea una hoja nueva. Copia el ID de la URL (entre <code>/d/</code> y <code>/edit</code>).</div>
+    </div>
+    <div class="step-box">
+      <div class="step-hdr"><span class="step-num">2</span> Publica el Apps Script</div>
+      <div class="step-desc">
+        1. Ve a <a href="https://script.google.com" target="_blank">script.google.com</a> → Nuevo proyecto<br>
+        2. Borra el contenido y pega el código de <strong>AppsScript_GestionPlagas.js</strong><br>
+        3. Cambia <code>PEGA_AQUI_EL_ID</code> por el ID de tu Sheet<br>
+        4. <strong>Implementar → Nueva implementación → Aplicación web</strong><br>
+        &nbsp;&nbsp;&nbsp;· Ejecutar como: <code>Yo</code> &nbsp;·&nbsp; Acceso: <code>Cualquier usuario</code><br>
+        5. Autoriza los permisos → Copia la URL <code>.../exec</code>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-hdr"><span class="step-num">3</span> Pega la URL del Apps Script aquí</div>
+      <div class="step-desc">Todos los usuarios que usen esta misma URL verán los datos en tiempo real.</div>
+      <input class="cfg-input" type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/XXXXXX/exec">
+    </div>
+    <button class="cfg-btn" id="cfg-btn" onclick="conectar()">
+      <i class="ti ti-plug-connected"></i> Conectar y abrir la app
+    </button>
+    <div class="cfg-err" id="cfg-err"></div>
+    <div class="cfg-ok"  id="cfg-ok"></div>
+    <p style="font-size:12px;color:#9ca3af;margin-top:1rem;text-align:center">La URL se guarda en este navegador. Los datos se almacenan en Google Sheets.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+<div class="layout">
+<nav class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon"><i class="ti ti-shield-check" style="color:#fff;font-size:20px"></i></div>
+    <div class="logo-text">GestiónPlagas</div>
+    <div class="logo-sub">Panel de gestión</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Gestión</div>
+    <div class="nav-item active" onclick="gotoPage('clientes',this)"><i class="ti ti-building-community"></i> Clientes</div>
+    <div class="nav-item" onclick="gotoPage('visitas',this)"><i class="ti ti-calendar-month"></i> Visitas del mes</div>
+    <div class="nav-item" onclick="gotoPage('puntuales',this)"><i class="ti ti-calendar-plus"></i> Tratam. puntuales</div>
+    <div class="nav-item" onclick="gotoPage('avisos',this)"><i class="ti ti-bell"></i> Avisos</div>
+    <div class="nav-section">Organización</div>
+    <div class="nav-item" onclick="gotoPage('rutas',this)"><i class="ti ti-map-pin-route"></i> Rutas</div>
+    <div class="nav-item" onclick="gotoPage('tecnicos',this)"><i class="ti ti-users-group"></i> Técnicos</div>
+    <div class="nav-section">Herramientas</div>
+    <div class="nav-item" onclick="gotoPage('importar',this)"><i class="ti ti-file-spreadsheet"></i> Importar Excel/CSV</div>
+  </div>
+  <div class="sidebar-footer">v6.1 · <a onclick="resetConfig()">Cambiar configuración</a></div>
+</nav>
+<div class="main-wrap">
+<div class="topbar">
+  <span class="topbar-title" id="topbar-title">Clientes</span>
+  <div class="topbar-right">
+    <span class="sync-badge sync-ok" id="sync-badge"><i class="ti ti-cloud-check" style="font-size:13px"></i> Sincronizado</span>
+    <div id="topbar-btns"><button class="btn btn-primary" onclick="openClienteModal()"><i class="ti ti-plus"></i> Nuevo cliente</button></div>
+  </div>
+</div>
+<div class="content">
+
+<div class="page active" id="page-clientes">
+  <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Total clientes</div></div><div class="stat-icon" style="background:#dbeafe"><i class="ti ti-building-community" style="color:#1e40af"></i></div></div><div class="stat-num" id="st-total">0</div></div>
+    <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Plagas</div></div><div class="stat-icon" style="background:#e0e7ff"><i class="ti ti-bug" style="color:#3730a3"></i></div></div><div class="stat-num" id="st-plagas">0</div></div>
+    <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Legionela</div></div><div class="stat-icon" style="background:#d1fae5"><i class="ti ti-droplet" style="color:#065f46"></i></div></div><div class="stat-num" id="st-leg">0</div></div>
+    <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Mosquitos</div></div><div class="stat-icon" style="background:#fce7f3"><i class="ti ti-ripple" style="color:#9d174d"></i></div></div><div class="stat-num" id="st-mosq">0</div></div>
+  </div>
+  <div class="search-bar">
+    <i class="ti ti-search" style="color:#9ca3af;font-size:17px"></i>
+    <input type="text" id="q-cli" placeholder="Buscar cliente, población, provincia..." oninput="renderClientes()">
+    <div class="vsep"></div>
+    <select id="f-prov" onchange="renderClientes()"><option value="">Todas las provincias</option></select>
+    <div class="vsep"></div>
+    <select id="f-serv" onchange="renderClientes()">
+      <option value="">Todos los servicios</option>
+      <option value="plagas">Plagas</option><option value="legionela">Legionela</option>
+      <option value="muestras">Muestras</option><option value="higiene">Higiene</option>
+      <option value="bacterio">Bacteriostáticos</option><option value="mosquitos">Mosquitos</option>
+    </select>
+  </div>
+  <div class="client-grid" id="lista-clientes"></div>
+</div>
+
+<div class="page" id="page-visitas">
+  <div class="month-controls">
+    <span class="ctrl-label">Mes</span>
+    <select id="v-mes" onchange="renderVisitas()"></select>
+    <select id="v-anyo" onchange="renderVisitas()"></select>
+    <div class="ctrl-sep"></div>
+    <select id="v-prov" onchange="renderVisitas()"><option value="">Todas las provincias</option></select>
+    <select id="v-pobl" onchange="renderVisitas()"><option value="">Todas las poblaciones</option></select>
+    <div class="ctrl-sep"></div>
+    <div style="position:relative;display:flex;align-items:center">
+      <i class="ti ti-search" style="position:absolute;left:8px;color:#9ca3af;font-size:14px;pointer-events:none"></i>
+      <input type="text" id="v-q" placeholder="Buscar cliente..." oninput="renderVisitas()" style="border:1px solid #d1d5db;border-radius:6px;padding:5px 8px 5px 28px;font-size:13px;background:#fff;color:#374151;font-family:inherit;width:160px">
+    </div>
+    <div class="ctrl-sep"></div>
+    <label class="toggle-check"><input type="checkbox" id="v-pend" onchange="renderVisitas()"> Solo pendientes</label>
+    <div class="ctrl-sep"></div>
+    <button class="btn btn-sm" onclick="recargar()"><i class="ti ti-refresh"></i> Actualizar</button>
+    <button class="btn btn-sm" onclick="printVisitas()"><i class="ti ti-printer"></i> Imprimir</button>
+  </div>
+  <div class="vis-summary" id="vis-summary"></div>
+  <div id="db-info" style="font-size:11px;color:#9ca3af;margin-bottom:8px"></div>
+  <div id="lista-visitas"></div>
+</div>
+
+<div class="page" id="page-rutas">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+    <div class="panel-card">
+      <div style="font-weight:600;font-size:14px;color:#111;margin-bottom:1rem;display:flex;align-items:center;gap:8px"><i class="ti ti-list-check" style="color:#0F4C75"></i> Seleccionar visitas</div>
+      <div class="month-controls" style="padding:.5rem;margin-bottom:.75rem">
+        <select id="r-mes" onchange="renderRutaSel()"></select>
+        <select id="r-anyo" onchange="renderRutaSel()"></select>
+        <select id="r-prov" onchange="renderRutaSel()"><option value="">Toda provincia</option></select>
+      </div>
+      <div id="ruta-sel" style="max-height:360px;overflow-y:auto"></div>
+    </div>
+    <div class="panel-card">
+      <div style="font-weight:600;font-size:14px;color:#111;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:8px"><i class="ti ti-route" style="color:#1B998B"></i> Ruta ordenada</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-accent btn-sm" onclick="calcRuta()"><i class="ti ti-arrows-sort"></i> Ordenar</button>
+          <button class="btn btn-sm" onclick="printRuta()"><i class="ti ti-printer"></i></button>
+        </div>
+      </div>
+      <div id="ruta-resultado"><div class="empty" style="padding:2rem"><i class="ti ti-map-pin-route"></i><p style="font-size:13px">Selecciona y pulsa Ordenar</p></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-tecnicos"><div id="lista-tecnicos"></div></div>
+
+<div class="page" id="page-importar">
+  <div class="panel-card" style="max-width:600px">
+    <p style="font-size:13px;color:#6b7280;margin-bottom:1rem;line-height:1.7">
+      Importa desde <strong>Excel (.xlsx)</strong> o <strong>CSV (.csv)</strong>.<br>
+      Requeridas: <span class="info-pill">nombre</span> <span class="info-pill">poblacion</span> <span class="info-pill">provincia</span><br>
+      Servicios (pon 1 o SI): <span class="info-pill">plagas</span> <span class="info-pill">legionela</span> <span class="info-pill">muestras</span> <span class="info-pill">higiene</span> <span class="info-pill">bacterio</span> <span class="info-pill">mosquitos</span><br>
+      Otras: <span class="info-pill">telefono</span> <span class="info-pill">coordenadas</span> <span class="info-pill">fecha_inicio</span>
+    </p>
+    <div class="import-zone" id="drop-zone" onclick="document.getElementById('xl-inp').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+      <i class="ti ti-file-spreadsheet" style="font-size:44px;color:#0F4C75;margin-bottom:.75rem"></i>
+      <p style="font-weight:600;color:#374151">Haz clic aquí o arrastra tu archivo</p>
+      <p style="font-size:12px;color:#9ca3af;margin-top:4px">.xlsx · .csv</p>
+      <input type="file" id="xl-inp" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileInput(event)">
+    </div>
+    <div id="import-res" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+
+<div class="page" id="page-puntuales">
+  <div class="search-bar" style="margin-bottom:1rem">
+    <i class="ti ti-search" style="color:#9ca3af;font-size:17px"></i>
+    <input type="text" id="q-punt" placeholder="Buscar tratamiento puntual..." oninput="renderPuntuales()">
+    <div class="vsep"></div>
+    <select id="f-punt-mes" onchange="renderPuntuales()"></select>
+    <select id="f-punt-anyo" onchange="renderPuntuales()"></select>
+  </div>
+  <div class="client-grid" id="lista-puntuales"></div>
+</div>
+
+<div class="page" id="page-avisos">
+  <div class="search-bar" style="margin-bottom:1rem">
+    <i class="ti ti-search" style="color:#9ca3af;font-size:17px"></i>
+    <input type="text" id="q-aviso" placeholder="Buscar aviso o cliente..." oninput="renderAvisos()">
+    <div class="vsep"></div>
+    <label class="toggle-check"><input type="checkbox" id="aviso-solo-activos" onchange="renderAvisos()" checked> Solo activos</label>
+  </div>
+  <div class="client-grid" id="lista-avisos"></div>
+</div>
+
+</div></div></div></div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-wrap" id="mc" style="display:none" onclick="if(event.target===this)closeM('mc')">
+<div class="modal">
+  <div class="modal-head"><span class="modal-head-title" id="mc-title">Nuevo cliente</span><button class="btn-ghost btn btn-sm" onclick="closeM('mc')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="mc-id">
+    <div class="form-grid">
+      <div class="form-group fg-full"><label class="form-label">Nombre / Razón social *</label><input class="form-input" type="text" id="mc-nom" placeholder="Nombre del cliente"></div>
+      <div class="form-group"><label class="form-label">Población</label><input class="form-input" type="text" id="mc-pobl"></div>
+      <div class="form-group"><label class="form-label">Provincia</label><input class="form-input" type="text" id="mc-prov"></div>
+      <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" type="text" id="mc-tel"></div>
+      <div class="form-group"><label class="form-label">Coordenadas (lat,lng)</label><input class="form-input" type="text" id="mc-coord" placeholder="37.88,-4.77"></div>
+      <div class="form-group"><label class="form-label">Fecha inicio servicios</label><input class="form-input" type="date" id="mc-fecha"></div>
+      <div class="form-group fg-full"><label class="form-label">Observaciones</label><input class="form-input" type="text" id="mc-obs"></div>
+    </div>
+    <div class="section-sep"><i class="ti ti-checklist"></i> Servicios contratados y frecuencia</div>
+    <p style="font-size:12px;color:#9ca3af;margin-bottom:.875rem">Marca cada servicio y elige su frecuencia de visita de forma independiente.</p>
+    <div id="serv-blocks"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger" id="mc-del-btn" style="display:none;margin-right:auto" onclick="deleteCliFromModal()"><i class="ti ti-trash"></i> Eliminar cliente</button>
+    <button class="btn" onclick="closeM('mc')">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveCli()"><i class="ti ti-check"></i> Guardar cliente</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal-wrap" id="mdel" style="display:none" onclick="if(event.target===this)closeM('mdel')">
+<div class="modal modal-sm">
+  <div class="modal-head"><span class="modal-head-title">Confirmar eliminación</span><button class="btn-ghost btn btn-sm" onclick="closeM('mdel')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="alert-red"><i class="ti ti-alert-triangle" style="font-size:18px;flex-shrink:0"></i>
+      <div><strong>¿Eliminar este cliente?</strong><br><span id="mdel-nombre" style="color:#b91c1c"></span><br><br>Se eliminarán todas sus visitas. No se puede deshacer.</div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeM('mdel')">Cancelar</button><button class="btn btn-danger" onclick="confirmDelete()"><i class="ti ti-trash"></i> Sí, eliminar</button></div>
+</div>
+</div>
+
+<!-- MODAL TÉCNICO -->
+<div class="modal-wrap" id="mt" style="display:none" onclick="if(event.target===this)closeM('mt')">
+<div class="modal modal-sm">
+  <div class="modal-head"><span class="modal-head-title" id="mt-title">Nuevo técnico</span><button class="btn-ghost btn btn-sm" onclick="closeM('mt')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body"><input type="hidden" id="mt-id"><div class="form-group"><label class="form-label">Nombre completo *</label><input class="form-input" type="text" id="mt-nom" placeholder="Nombre del técnico"></div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeM('mt')">Cancelar</button><button class="btn btn-primary" onclick="saveTec()"><i class="ti ti-check"></i> Guardar</button></div>
+</div>
+</div>
+
+<!-- MODAL VISITA -->
+<div class="modal-wrap" id="mv" style="display:none" onclick="if(event.target===this)closeM('mv')">
+<div class="modal modal-sm">
+  <div class="modal-head"><span class="modal-head-title" id="mv-title">Detalle de visita</span><button class="btn-ghost btn btn-sm" onclick="closeM('mv')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body" id="mv-body"></div>
+</div>
+</div>
+
+
+<!-- MODAL TRATAMIENTO PUNTUAL -->
+<div class="modal-wrap" id="mpunt" style="display:none" onclick="if(event.target===this)closeM('mpunt')">
+<div class="modal modal-sm">
+  <div class="modal-head"><span class="modal-head-title" id="mpunt-title">Nuevo tratamiento puntual</span><button class="btn-ghost btn btn-sm" onclick="closeM('mpunt')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="punt-id">
+    <div class="form-group" style="margin-bottom:1rem">
+      <label class="form-label">Cliente *</label>
+      <input class="form-input" type="text" id="punt-nombre" placeholder="Nombre del cliente">
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Población</label><input class="form-input" type="text" id="punt-pobl"></div>
+      <div class="form-group"><label class="form-label">Provincia</label><input class="form-input" type="text" id="punt-prov"></div>
+      <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" type="text" id="punt-tel"></div>
+      <div class="form-group"><label class="form-label">Fecha del tratamiento *</label><input class="form-input" type="date" id="punt-fecha"></div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Servicio / Tratamiento realizado</label>
+      <input class="form-input" type="text" id="punt-servicio" placeholder="Ej: Desinsectación, Tratamiento puntual legionela...">
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Técnico</label>
+      <select class="form-input" id="punt-tecnico"><option value="">Sin asignar</option></select>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Notas</label>
+      <input class="form-input" type="text" id="punt-notas" placeholder="Observaciones...">
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger" id="punt-del-btn" style="display:none;margin-right:auto" onclick="deletePuntualFromModal()"><i class="ti ti-trash"></i> Eliminar</button>
+    <button class="btn" onclick="closeM('mpunt')">Cancelar</button>
+    <button class="btn btn-primary" onclick="savePuntual()"><i class="ti ti-check"></i> Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL AVISO -->
+<div class="modal-wrap" id="maviso" style="display:none" onclick="if(event.target===this)closeM('maviso')">
+<div class="modal modal-sm">
+  <div class="modal-head"><span class="modal-head-title" id="maviso-title">Nuevo aviso</span><button class="btn-ghost btn btn-sm" onclick="closeM('maviso')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="aviso-id">
+    <div class="form-group" style="margin-bottom:1rem">
+      <label class="form-label">Cliente *</label>
+      <input class="form-input" type="text" id="aviso-cliente" placeholder="Nombre del cliente">
+    </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label class="form-label">Aviso / Descripción *</label>
+      <input class="form-input" type="text" id="aviso-texto" placeholder="Descripción del aviso o recordatorio">
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Prioridad</label>
+        <select class="form-input" id="aviso-prioridad">
+          <option value="normal">⚠️ Normal</option>
+          <option value="urgente">🔴 Urgente</option>
+          <option value="info">ℹ️ Informativo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input class="form-input" type="date" id="aviso-fecha">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Notas adicionales</label>
+      <input class="form-input" type="text" id="aviso-notas" placeholder="Información extra...">
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger" id="aviso-del-btn" style="display:none;margin-right:auto" onclick="deleteAvisoFromModal()"><i class="ti ti-trash"></i> Eliminar</button>
+    <button class="btn" onclick="closeM('maviso')">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveAviso()"><i class="ti ti-check"></i> Guardar aviso</button>
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// CONSTANTES
+// ══════════════════════════════════════════════════════
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_C=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const FREQS=['anual','semestral','cuatrimestral','trimestral','bimestral','mensual','bimensual','semanal','diario'];
+const FREQ_D={anual:365,semestral:182,cuatrimestral:121,trimestral:91,bimestral:60,mensual:30,bimensual:15,semanal:7,diario:1};
+const FREQ_L={anual:'Anual',semestral:'Semestral',cuatrimestral:'Cuatrimestral',trimestral:'Trimestral',bimestral:'Bimestral',mensual:'Mensual',bimensual:'Bimensual',semanal:'Semanal',diario:'Diario'};
+const SERVS=[
+  {key:'plagas',   label:'Control de plagas',        icon:'ti-bug',           bg:'#e0e7ff',ic:'#3730a3',bc:'b-plagas'},
+  {key:'legionela',label:'Tratamiento de legionela', icon:'ti-droplet',        bg:'#d1fae5',ic:'#065f46',bc:'b-legionela'},
+  {key:'muestras', label:'Recogida de muestras',     icon:'ti-test-pipe',      bg:'#fef3c7',ic:'#92400e',bc:'b-muestras'},
+  {key:'higiene',  label:'Planes de higiene',        icon:'ti-clipboard-list', bg:'#f3e8ff',ic:'#6b21a8',bc:'b-higiene'},
+  {key:'bacterio', label:'Bacteriostáticos',         icon:'ti-flask',          bg:'#dcfce7',ic:'#14532d',bc:'b-bacterio'},
+  {key:'mosquitos',label:'Control de mosquitos',     icon:'ti-ripple',         bg:'#fce7f3',ic:'#9d174d',bc:'b-mosquitos'},
+  {key:'puntual',  label:'Tratamiento puntual',      icon:'ti-calendar-plus',  bg:'#fef9c3',ic:'#854d0e',bc:'b-puntual'},
+  {key:'aviso',    label:'Aviso / Recordatorio',     icon:'ti-bell',           bg:'#fee2e2',ic:'#991b1b',bc:'b-aviso'},
+];
+
+let DB={clientes:[],tecnicos:[],visitas:{},puntuales:[],avisos:[]};
+let APPS_URL='';
+let pendingDeleteId=null;
+let pushTimer=null;
+let autoRefresh=null;
+
+// ══════════════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════════════
+function showLoad(msg){document.getElementById('loading-txt').textContent=msg||'Cargando...';document.getElementById('loading-wrap').classList.add('show');}
+function hideLoad(){document.getElementById('loading-wrap').classList.remove('show');}
+function setSyncBadge(state,msg){
+  const b=document.getElementById('sync-badge');
+  b.className='sync-badge sync-'+state;
+  const icons={ok:'ti-cloud-check',err:'ti-cloud-x',ing:'ti-loader-2'};
+  const spin=state==='ing'?';animation:spin .8s linear infinite':'';
+  b.innerHTML=`<i class="ti ${icons[state]}" style="font-size:13px${spin}"></i> ${msg}`;
+}
+function closeM(id){document.getElementById(id).style.display='none';}
+
+// ══════════════════════════════════════════════════════
+// COMUNICACIÓN CON APPS SCRIPT
+// La clave del CORS fix: añadir el parámetro a la URL para GET
+// y usar mode:'no-cors' solo cuando no necesitamos leer la respuesta.
+// Para lectura usamos un iframe trick o jsonp via script tag.
+// ══════════════════════════════════════════════════════
+
+// GET con fetch — funciona con Apps Script publicado como "Cualquier usuario"
+async function appsGET(params){
+  const qs=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(String(v))).join('&');
+  const url=APPS_URL+'?'+qs;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),20000);
+  try{
+    const r=await fetch(url,{redirect:'follow',signal:ctrl.signal});
+    clearTimeout(timer);
+    const txt=await r.text();
+    // El Apps Script puede devolver JSON directamente o con callback JSONP
+    // Intentar parsear JSON primero
+    try{return JSON.parse(txt);}catch(_){
+      // Si no es JSON puro, buscar el JSON dentro (por si hay wrapper)
+      const m=txt.match(/\{[\s\S]*\}/);
+      if(m)return JSON.parse(m[0]);
+      throw new Error('Respuesta no válida: '+txt.slice(0,120));
+    }
+  }catch(e){
+    clearTimeout(timer);
+    if(e.name==='AbortError')throw new Error('Timeout: el servidor tardó demasiado. Verifica la URL del Apps Script.');
+    throw e;
+  }
+}
+
+// POST usando fetch normal — el Apps Script devuelve CORS headers en doPost
+async function appsPOST(payload){
+  const r=await fetch(APPS_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload),
+    redirect:'follow'
+  });
+  const txt=await r.text();
+  try{return JSON.parse(txt);}catch(e){throw new Error('Respuesta inválida del servidor: '+txt.slice(0,120));}
+}
+
+// ══════════════════════════════════════════════════════
+// CONFIGURACIÓN Y ARRANQUE
+// ══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  const url=localStorage.getItem('gp_apps_url');
+  if(url){APPS_URL=url;launchApp();}
+});
+
+async function conectar(){
+  const url=document.getElementById('cfg-url').value.trim();
+  if(!url||!url.includes('script.google.com')){
+    showErr('Pega una URL válida del Apps Script (debe contener "script.google.com").');return;
+  }
+  if(!url.endsWith('/exec')){
+    showErr('La URL debe terminar en "/exec". Asegúrate de copiar la URL completa de la implementación.');return;
+  }
+  document.getElementById('cfg-btn').disabled=true;
+  showLoad('Verificando conexión con Google Sheets...');
+  APPS_URL=url;
+  try{
+    const res=await appsGET({action:'ping'});
+    if(res&&res.ok){
+      localStorage.setItem('gp_apps_url',url);
+      document.getElementById('cfg-ok').style.display='block';
+      document.getElementById('cfg-ok').textContent='✓ Conexión correcta. Cargando la app...';
+      setTimeout(()=>{hideLoad();launchApp();},800);
+    } else {
+      throw new Error((res&&res.error)||'Respuesta inesperada del script');
+    }
+  }catch(e){
+    hideLoad();APPS_URL='';
+    document.getElementById('cfg-btn').disabled=false;
+    showErr('No se pudo conectar: '+e.message+'\n\nSolución paso a paso:\n1. script.google.com → tu proyecto\n2. Implementar → Administrar implementaciones\n3. Lápiz ✏️ → Versión: Nueva versión → Implementar\n4. Asegúrate: Ejecutar como: Yo · Acceso: Cualquier usuario\n5. Autoriza permisos si te los pide\n6. Copia la URL /exec y pégala aquí');
+  }
+}
+
+function showErr(msg){
+  const el=document.getElementById('cfg-err');
+  el.style.display='block';
+  el.style.whiteSpace='pre-line';
+  el.textContent=msg;
+}
+
+function resetConfig(){
+  if(!confirm('¿Cambiar la configuración? Se borrará la URL guardada.'))return;
+  localStorage.removeItem('gp_apps_url');
+  location.reload();
+}
+
+async function launchApp(){
+  showLoad('Cargando datos de Google Sheets...');
+  document.getElementById('config-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  await pull();
+  initSelects();renderAll();hideLoad();
+  if(autoRefresh)clearInterval(autoRefresh);
+  // Auto-refresh cada 45 segundos en segundo plano
+  autoRefresh=setInterval(async()=>{
+    try{await pull();renderAll();}catch(e){console.warn('Auto-refresh error:',e);}
+  },45000);
+}
+
+// ══════════════════════════════════════════════════════
+// DATOS — LECTURA Y ESCRITURA
+// ══════════════════════════════════════════════════════
+async function pull(){
+  setSyncBadge('ing','Actualizando...');
+  try{
+    const data=await appsGET({action:'read'});
+    if(data.error)throw new Error(data.error);
+    DB.clientes=(data.clientes||[]).map(c=>{
+      ['plagas','legionela','muestras','higiene','bacterio','mosquitos'].forEach(k=>{
+        c[k]=(c[k]==='true'||c[k]==='1'||c[k]===true);
+      });
+      return c;
+    });
+    DB.tecnicos=data.tecnicos||[];
+    DB.visitas={};
+    (data.visitas||[]).forEach(v=>{
+      if(!v.key)return;
+      DB.visitas[v.key]={
+        estado:v.estado||'pendiente',
+        tecnicos:(v.tecnicos_str||'').split('|').filter(Boolean),
+        fechaReal:v.fechaReal||'',
+        notas:v.notas||''
+      };
+    });
+    DB.puntuales=data.puntuales||[];
+    DB.avisos=data.avisos||[];
+    setSyncBadge('ok','Sincronizado · '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}));
+    localStorage.setItem('gp_cache',JSON.stringify(DB));
+  }catch(e){
+    console.error('Pull error:',e);
+    try{const c=localStorage.getItem('gp_cache');if(c)DB=JSON.parse(c);}catch(_){}
+    setSyncBadge('err','Sin conexión — mostrando caché local');
+  }
+}
+
+function saveDB(){
+  localStorage.setItem('gp_cache',JSON.stringify(DB));
+  if(pushTimer)clearTimeout(pushTimer);
+  pushTimer=setTimeout(doPush,600);
+}
+
+async function doPush(){
+  setSyncBadge('ing','Guardando...');
+  try{
+    const visitasArr=Object.entries(DB.visitas).map(([key,v])=>({
+      key,estado:v.estado||'pendiente',
+      tecnicos_str:(v.tecnicos||[]).join('|'),
+      fechaReal:v.fechaReal||'',notas:v.notas||''
+    }));
+    // Serializar puntuales y avisos limpiamente
+    const puntualesArr=(DB.puntuales||[]).map(p=>({
+      id:p.id||'',nombre:p.nombre||'',poblacion:p.poblacion||'',
+      provincia:p.provincia||'',telefono:p.telefono||'',
+      fecha:p.fecha||'',servicio:p.servicio||'',
+      tecnico:p.tecnico||'',notas:p.notas||'',estado:p.estado||'pendiente'
+    }));
+    const avisosArr=(DB.avisos||[]).map(a=>({
+      id:a.id||'',cliente:a.cliente||'',texto:a.texto||'',
+      prioridad:a.prioridad||'normal',fecha:a.fecha||'',
+      notas:a.notas||'',resuelto:String(a.resuelto||'false')
+    }));
+    const res=await appsPOST({action:'write',clientes:DB.clientes,tecnicos:DB.tecnicos,visitas:visitasArr,puntuales:puntualesArr,avisos:avisosArr});
+    if(res&&res.ok){
+      setSyncBadge('ok','Guardado · '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}));
+    } else {
+      throw new Error((res&&res.error)||'Error desconocido al guardar');
+    }
+  }catch(e){
+    console.error('Push error:',e);
+    setSyncBadge('err','Error al guardar — reintentando...');
+    setTimeout(doPush,8000);
+  }
+}
+
+async function recargar(){await pull();renderAll();}
+
+// ══════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════════════════
+function gotoPage(p,el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');el.classList.add('active');
+  const titles={clientes:'Clientes',visitas:'Visitas del mes',puntuales:'Tratamientos puntuales',avisos:'Avisos y recordatorios',rutas:'Organizar rutas',tecnicos:'Técnicos',importar:'Importar Excel/CSV'};
+  document.getElementById('topbar-title').textContent=titles[p]||p;
+  const acts={
+    clientes:`<button class="btn btn-primary" onclick="openClienteModal()"><i class="ti ti-plus"></i> Nuevo cliente</button>`,
+    tecnicos:`<button class="btn btn-primary" onclick="openTecModal()"><i class="ti ti-plus"></i> Nuevo técnico</button>`,
+    visitas:`<button class="btn btn-sm" onclick="recargar()"><i class="ti ti-refresh"></i> Actualizar</button> <button class="btn" onclick="printVisitas()"><i class="ti ti-printer"></i> Imprimir PDF</button>`,
+    puntuales:`<button class="btn btn-primary" onclick="openPuntualModal()"><i class="ti ti-plus"></i> Nuevo tratamiento</button>`,
+    avisos:`<button class="btn btn-primary" onclick="openAvisoModal()"><i class="ti ti-plus"></i> Nuevo aviso</button>`,
+    rutas:'',importar:''
+  };
+  document.getElementById('topbar-btns').innerHTML=acts[p]||'';
+  if(p==='visitas'){renderVisitas();}  // Datos ya en memoria, no recargar en cada click
+  if(p==='puntuales'){initPuntualesSelects();renderPuntuales();}
+  if(p==='avisos')renderAvisos();
+  if(p==='rutas')renderRutaSel();
+}
+
+function renderAll(){updateStats();renderClientes();renderVisitas();renderTecnicos();renderProvincias();renderRutaSel();renderPuntuales();renderAvisos();}
+
+function initSelects(){
+  const now=new Date();
+  const mO=MESES.map((m,i)=>`<option value="${i+1}"${i===now.getMonth()?' selected':''}>${m}</option>`).join('');
+  const yO=[-1,0,1,2].map(d=>{const y=now.getFullYear()+d;return`<option value="${y}"${d===0?' selected':''}>${y}</option>`}).join('');
+  ['v-mes','r-mes'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=mO;});
+  ['v-anyo','r-anyo'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=yO;});
+}
+
+function renderProvincias(){
+  const provs=[...new Set(DB.clientes.map(c=>c.provincia).filter(Boolean))].sort();
+  const opts='<option value="">Todas las provincias</option>'+provs.map(p=>`<option value="${p}">${p}</option>`).join('');
+  ['f-prov','v-prov'].forEach(id=>{const e=document.getElementById(id);if(e){const cv=e.value;e.innerHTML=opts;e.value=cv;}});
+  const ro=document.getElementById('r-prov');
+  if(ro){const cv=ro.value;ro.innerHTML='<option value="">Toda provincia</option>'+provs.map(p=>`<option value="${p}">${p}</option>`).join('');ro.value=cv;}
+}
+
+// ══════════════════════════════════════════════════════
+// BLOQUES DE SERVICIOS
+// ══════════════════════════════════════════════════════
+function buildServBlocks(cli){
+  // Servicios con frecuencia (los originales)
+  const servsFrecuencia=['plagas','legionela','muestras','higiene','bacterio','mosquitos'];
+  // Servicios especiales sin frecuencia
+  const servsEspeciales=['puntual','aviso'];
+
+  document.getElementById('serv-blocks').innerHTML=SERVS.map(s=>{
+    const active=cli?!!cli[s.key]:false;
+    const esEspecial=servsEspeciales.includes(s.key);
+
+    if(esEspecial){
+      // Para puntual y aviso: checkbox + campo descripción
+      const desc=cli&&cli['desc_'+s.key]?cli['desc_'+s.key]:'';
+      const placeholder=s.key==='puntual'?'Descripción del tratamiento puntual...':'Descripción del aviso o recordatorio...';
+      return`<div class="serv-block${active?' active':''}" id="sb-${s.key}">
+        <div class="serv-header" onclick="toggleSB('${s.key}')">
+          <input type="checkbox" id="sc-${s.key}" ${active?'checked':''} style="width:18px;height:18px;accent-color:#0F4C75;flex-shrink:0;cursor:pointer" onclick="event.stopPropagation();toggleSB('${s.key}',this.checked)">
+          <div class="serv-icon-sm" style="background:${s.bg}"><i class="ti ${s.icon}" style="color:${s.ic}"></i></div>
+          <span class="serv-name">${s.label}</span>
+          ${active&&desc?`<span class="badge" style="background:${s.bg};color:${s.ic};font-size:10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${desc}</span>`:'<span style="font-size:11px;color:#9ca3af">▾ Añadir descripción</span>'}
+        </div>
+        <div class="serv-freq-area">
+          <div style="font-size:11px;font-weight:600;color:#6b7280;margin-bottom:6px;text-transform:uppercase">Descripción</div>
+          <input class="form-input" type="text" id="desc-${s.key}" value="${desc}" placeholder="${placeholder}" style="font-size:13px">
+        </div>
+      </div>`;
+    }
+
+    // Servicios normales con frecuencia
+    const freq=cli&&cli['freq_'+s.key]?cli['freq_'+s.key]:'';
+    const btns=FREQS.map(f=>`<button class="fq${freq===f?' sel':''}" onclick="selSrvFreq('${s.key}','${f}',this)">${FREQ_L[f]}</button>`).join('');
+    return`<div class="serv-block${active?' active':''}" id="sb-${s.key}">
+      <div class="serv-header" onclick="toggleSB('${s.key}')">
+        <input type="checkbox" id="sc-${s.key}" ${active?'checked':''} style="width:18px;height:18px;accent-color:#0F4C75;flex-shrink:0;cursor:pointer" onclick="event.stopPropagation();toggleSB('${s.key}',this.checked)">
+        <div class="serv-icon-sm" style="background:${s.bg}"><i class="ti ${s.icon}" style="color:${s.ic}"></i></div>
+        <span class="serv-name">${s.label}</span>
+        ${freq?`<span class="badge" style="background:#dbeafe;color:#1e40af;font-size:10px">${FREQ_L[freq]}</span>`:'<span style="font-size:11px;color:#9ca3af">Elige frecuencia ▾</span>'}
+      </div>
+      <div class="serv-freq-area">
+        <div style="font-size:11px;font-weight:600;color:#6b7280;margin-bottom:6px;text-transform:uppercase">Frecuencia — ${s.label}</div>
+        <div class="freq-mini" id="fq-${s.key}">${btns}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSB(key,force){
+  const block=document.getElementById('sb-'+key);const chk=document.getElementById('sc-'+key);
+  const on=force!==undefined?force:!block.classList.contains('active');
+  block.classList.toggle('active',on);chk.checked=on;
+}
+
+function selSrvFreq(key,freq,btn){
+  document.querySelectorAll(`#fq-${key} .fq`).forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');
+  const h=document.querySelector(`#sb-${key} .serv-header`);
+  h.querySelector('.badge')?.remove();h.querySelector('span[style*="9ca3af"]')?.remove();
+  const nb=document.createElement('span');nb.className='badge';nb.style.cssText='background:#dbeafe;color:#1e40af;font-size:10px';nb.textContent=FREQ_L[freq];h.appendChild(nb);
+}
+
+// ══════════════════════════════════════════════════════
+// CLIENTES
+// ══════════════════════════════════════════════════════
+function openClienteModal(id){
+  document.getElementById('mc-id').value=id||'';
+  document.getElementById('mc-title').textContent=id?'Editar cliente':'Nuevo cliente';
+  document.getElementById('mc-del-btn').style.display=id?'inline-flex':'none';
+  const c=id?DB.clientes.find(x=>x.id===id):null;
+  const map={nom:'nombre',pobl:'poblacion',prov:'provincia',tel:'telefono',coord:'coords',fecha:'fechaInicio',obs:'obs'};
+  Object.entries(map).forEach(([f,prop])=>document.getElementById('mc-'+f).value=c?c[prop]||'':'');
+  buildServBlocks(c);
+  document.getElementById('mc').style.display='flex';
+}
+
+function saveCli(){
+  const nom=document.getElementById('mc-nom').value.trim();
+  if(!nom){alert('El nombre es obligatorio');return;}
+  const id=document.getElementById('mc-id').value||'c_'+Date.now();
+  const c={id,nombre:nom,
+    poblacion:document.getElementById('mc-pobl').value.trim(),
+    provincia:document.getElementById('mc-prov').value.trim(),
+    telefono:document.getElementById('mc-tel').value.trim(),
+    coords:document.getElementById('mc-coord').value.trim(),
+    fechaInicio:document.getElementById('mc-fecha').value,
+    obs:document.getElementById('mc-obs').value.trim()
+  };
+  const servsEspeciales=['puntual','aviso'];
+  SERVS.forEach(s=>{
+    c[s.key]=document.getElementById('sb-'+s.key).classList.contains('active');
+    if(servsEspeciales.includes(s.key)){
+      // Guardar descripción en lugar de frecuencia
+      const descEl=document.getElementById('desc-'+s.key);
+      c['desc_'+s.key]=descEl?descEl.value.trim():'';
+      c['freq_'+s.key]='';
+    } else {
+      const sb=document.querySelector('#fq-'+s.key+' .fq.sel');
+      c['freq_'+s.key]=sb?FREQS.find(f=>FREQ_L[f]===sb.textContent)||'':'';
+    }
+  });
+  const idx=DB.clientes.findIndex(x=>x.id===id);
+  if(idx>=0)DB.clientes[idx]=c;else DB.clientes.push(c);
+  saveDB();closeM('mc');renderAll();
+}
+
+function deleteCliFromModal(){
+  const id=document.getElementById('mc-id').value;
+  const c=DB.clientes.find(x=>x.id===id);if(!c)return;
+  pendingDeleteId=id;document.getElementById('mdel-nombre').textContent=c.nombre;
+  document.getElementById('mdel').style.display='flex';
+}
+function deleteCli(id){
+  const c=DB.clientes.find(x=>x.id===id);if(!c)return;
+  pendingDeleteId=id;document.getElementById('mdel-nombre').textContent=c.nombre;
+  document.getElementById('mdel').style.display='flex';
+}
+function confirmDelete(){
+  if(!pendingDeleteId)return;
+  Object.keys(DB.visitas).forEach(k=>{if(k.startsWith(pendingDeleteId+'_'))delete DB.visitas[k];});
+  DB.clientes=DB.clientes.filter(x=>x.id!==pendingDeleteId);
+  pendingDeleteId=null;saveDB();closeM('mdel');closeM('mc');renderAll();
+}
+
+function renderClientes(){
+  const q=(document.getElementById('q-cli').value||'').toLowerCase();
+  const prov=document.getElementById('f-prov').value;
+  const serv=document.getElementById('f-serv').value;
+  const list=DB.clientes.filter(c=>{
+    if(q&&!c.nombre.toLowerCase().includes(q)&&!(c.poblacion||'').toLowerCase().includes(q)&&!(c.provincia||'').toLowerCase().includes(q))return false;
+    if(prov&&c.provincia!==prov)return false;
+    if(serv&&!c[serv])return false;
+    return true;
+  });
+  updateStats();
+  const el=document.getElementById('lista-clientes');
+  if(!list.length){el.innerHTML=`<div class="empty"><i class="ti ti-building-community"></i><p style="margin-bottom:1rem">${q?'Sin resultados':'Sin clientes registrados'}</p>${!q?`<button class="btn btn-primary" onclick="openClienteModal()"><i class="ti ti-plus"></i> Añadir primer cliente</button>`:''}</div>`;return;}
+  el.innerHTML=list.map(c=>{
+    const ini=c.nombre.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const sb=SERVS.filter(s=>c[s.key]).map(s=>{const fq=c['freq_'+s.key]?` · ${FREQ_L[c['freq_'+s.key]]||c['freq_'+s.key]}`:'';return`<span class="badge ${s.bc}"><i class="ti ${s.icon}" style="font-size:10px"></i> ${s.label}${fq}</span>`;}).join('');
+    return`<div class="client-row"><div class="client-avatar">${ini}</div><div class="client-main" onclick="openClienteModal('${c.id}')"><div class="client-name">${c.nombre}</div><div class="client-loc"><i class="ti ti-map-pin" style="font-size:12px"></i>${[c.poblacion,c.provincia].filter(Boolean).join(', ')||'Sin ubicación'}</div><div class="client-badges">${sb||'<span style="font-size:12px;color:#9ca3af">Sin servicios</span>'}</div></div><div class="client-actions"><button class="btn btn-ghost btn-sm" onclick="openClienteModal('${c.id}')"><i class="ti ti-edit"></i></button><button class="btn btn-ghost btn-sm" style="color:#DC2626" onclick="deleteCli('${c.id}')"><i class="ti ti-trash"></i></button></div></div>`;
+  }).join('');
+}
+
+function updateStats(){
+  document.getElementById('st-total').textContent=DB.clientes.length;
+  const m={plagas:'st-plagas',legionela:'st-leg',higiene:'st-hig',bacterio:'st-bact',mosquitos:'st-mosq'};
+  Object.entries(m).forEach(([k,id])=>document.getElementById(id).textContent=DB.clientes.filter(c=>c[k]).length);
+}
+
+// ══════════════════════════════════════════════════════
+// VISITAS
+// ══════════════════════════════════════════════════════
+function getVDates(c,mes,anyo){
+  if(!c.fechaInicio)return[];
+  const inicio=new Date(c.fechaInicio);if(isNaN(inicio))return[];
+  const dim=new Date(anyo,mes,0).getDate();const dates=new Set();
+  SERVS.forEach(s=>{
+    if(!c[s.key])return;const freq=c['freq_'+s.key];
+    if(!freq||!FREQ_D[freq])return;const dias=FREQ_D[freq];
+    for(let d=1;d<=dim;d++){
+      const f=new Date(anyo,mes-1,d);if(f<inicio)continue;
+      if(Math.floor((f-inicio)/86400000)%dias===0)dates.add(`${anyo}-${String(mes).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+    }
+  });
+  return[...dates].sort();
+}
+
+function getServForDate(c,fecha){
+  const inicio=new Date(c.fechaInicio);const f=new Date(fecha+'T00:00:00');
+  const diff=Math.floor((f-inicio)/86400000);
+  return SERVS.filter(s=>{if(!c[s.key])return false;const freq=c['freq_'+s.key];return freq&&FREQ_D[freq]&&diff%FREQ_D[freq]===0;});
+}
+
+function assignTecnico(key,tecId){
+  if(!tecId)return;
+  if(!DB.visitas[key])DB.visitas[key]={estado:'pendiente',tecnicos:[],fechaReal:'',notas:''};
+  if(!Array.isArray(DB.visitas[key].tecnicos))DB.visitas[key].tecnicos=[];
+  if(!DB.visitas[key].tecnicos.includes(tecId))DB.visitas[key].tecnicos.push(tecId);
+  saveDB();renderVisitas();
+}
+function removeTec(key,tecId){
+  if(!DB.visitas[key])return;
+  DB.visitas[key].tecnicos=(DB.visitas[key].tecnicos||[]).filter(t=>t!==tecId);
+  saveDB();renderVisitas();
+}
+
+function renderVisitas(){
+  const mes    = parseInt(document.getElementById('v-mes').value);
+  const anyo   = parseInt(document.getElementById('v-anyo').value);
+  const prov   = document.getElementById('v-prov').value;
+  const poblEl = document.getElementById('v-pobl');
+  const pobl   = poblEl.value;
+  const sp     = document.getElementById('v-pend').checked;
+  const q      = (document.getElementById('v-q').value||'').toLowerCase().trim();
+  const prefijo= `${anyo}-${String(mes).padStart(2,'0')}`;
+
+  // Poblaciones dropdown
+  const pobls=[...new Set(DB.clientes.filter(c=>!prov||c.provincia===prov).map(c=>c.poblacion).filter(Boolean))].sort();
+  poblEl.innerHTML='<option value="">Todas las poblaciones</option>'+pobls.map(p=>`<option value="${p}"${p===pobl?' selected':''}>${p}</option>`).join('');
+
+  // ── VISITAS PERIÓDICAS ──
+  let vs=[];
+  DB.clientes.forEach(c=>{
+    if(prov&&c.provincia!==prov)return;
+    if(pobl&&c.poblacion!==pobl)return;
+    if(q&&!c.nombre.toLowerCase().includes(q))return;
+    getVDates(c,mes,anyo).forEach(fecha=>{
+      const key=`${c.id}_${fecha}`;
+      const v=DB.visitas[key]||{estado:'pendiente',tecnicos:[],fechaReal:'',notas:''};
+      if(!Array.isArray(v.tecnicos))v.tecnicos=[];
+      vs.push({c,fecha,key,servHoy:getServForDate(c,fecha),...v});
+    });
+  });
+  vs.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(sp) vs=vs.filter(v=>v.estado!=='hecho');
+
+  // ── TRATAMIENTOS PUNTUALES desde clientes ──
+  // Clientes que tienen marcado 'puntual' y tienen fechaInicio en este mes
+  let puntsClientes=DB.clientes.filter(c=>{
+    if(!c.puntual)return false;
+    if(prov&&c.provincia!==prov)return false;
+    if(pobl&&c.poblacion!==pobl)return false;
+    if(q&&!c.nombre.toLowerCase().includes(q))return false;
+    // Mostrar siempre que tengan puntual marcado (no filtrar por fecha)
+    return true;
+  });
+
+  // ── AVISOS desde clientes ──
+  let avisosClientes=DB.clientes.filter(c=>{
+    if(!c.aviso)return false;
+    if(q&&!c.nombre.toLowerCase().includes(q))return false;
+    return true;
+  });
+
+  // ── RESUMEN ──
+  const total  = vs.length + puntsClientes.length + avisosClientes.length;
+  const hechos = vs.filter(v=>v.estado==='hecho').length;
+
+  document.getElementById('vis-summary').innerHTML=`
+    <div class="vs-card total"><div class="vs-num">${total}</div><div class="vs-lbl">Total ${MESES[mes-1]} ${anyo}</div></div>
+    <div class="vs-card done"><div class="vs-num">${hechos}</div><div class="vs-lbl">Visitas realizadas</div></div>
+    <div class="vs-card pend"><div class="vs-num">${vs.length-hechos}</div><div class="vs-lbl">Visitas pendientes</div></div>`;
+
+  const dbInfo=document.getElementById('db-info');
+  if(dbInfo)dbInfo.textContent=`${vs.length} visitas periódicas · ${puntsClientes.length} clientes con trat. puntual · ${avisosClientes.length} clientes con aviso`;
+
+  const el=document.getElementById('lista-visitas');
+  if(total===0){
+    el.innerHTML=`<div class="empty"><i class="ti ti-calendar-off"></i><p>No hay visitas para ${MESES[mes-1]} ${anyo}</p></div>`;
+    return;
+  }
+
+  const tOpts='<option value="">＋ Técnico</option>'+DB.tecnicos.map(t=>`<option value="${t.id}">${t.nombre}</option>`).join('');
+
+  function dateBadge(fecha,bg,col){
+    if(!fecha)return`<div class="vis-date-badge" style="background:${bg}"><div class="vdb-day" style="color:${col}">—</div></div>`;
+    const p=fecha.split('-');
+    return`<div class="vis-date-badge" style="background:${bg}">
+      <div class="vdb-day" style="color:${col}">${p[2]||''}</div>
+      <div class="vdb-mes" style="color:${col};opacity:.8">${MESES_C[parseInt(p[1])-1]||''}</div>
+      <div class="vdb-dia">${DIAS[new Date(fecha+'T00:00:00').getDay()]||''}</div>
+    </div>`;
+  }
+
+  let rows=[];
+
+  // ─ Visitas periódicas ─
+  if(vs.length){
+    rows.push(`<div style="font-size:11px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:8px;padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-calendar-repeat" style="font-size:14px"></i> VISITAS PERIÓDICAS — ${vs.length}</div>`);
+    vs.forEach(v=>{
+      const sb=(v.servHoy||[]).map(s=>`<span class="badge ${s.bc}"><i class="ti ${s.icon}" style="font-size:10px"></i> ${s.label}</span>`).join('');
+      const tecPills=(v.tecnicos||[]).map(tid=>{const t=DB.tecnicos.find(x=>x.id===tid);return t?`<span class="vis-tec-pill"><i class="ti ti-user" style="font-size:11px"></i>${t.nombre}<button onclick="removeTec('${v.key}','${tid}')">×</button></span>`:''}).join('');
+      rows.push(`<div class="vis-row${v.estado==='hecho'?' done':''}">
+        ${dateBadge(v.fecha,'#dbeafe','#1e40af')}
+        <div class="vis-info">
+          <div class="vis-name">${v.c.nombre}</div>
+          <div class="vis-meta">${[v.c.poblacion,v.c.provincia].filter(Boolean).join(', ')||'Sin ubicación'}</div>
+          <div class="vis-servs">${sb}</div>
+          <div class="vis-tec-row">${tecPills}${DB.tecnicos.length?`<select class="vis-tec-select" onchange="if(this.value){assignTecnico('${v.key}',this.value);this.value=''}">${tOpts}</select>`:'<span style="font-size:11px;color:#9ca3af">Sin técnicos</span>'}</div>
+        </div>
+        <div class="vis-status-btns">
+          <button class="stbtn stbtn-done${v.estado==='hecho'?' on':''}" onclick="setEst('${v.key}','hecho')"><i class="ti ti-check" style="font-size:12px"></i> Hecho</button>
+          <button class="stbtn stbtn-pend${v.estado==='pendiente'?' on':''}" onclick="setEst('${v.key}','pendiente')"><i class="ti ti-clock" style="font-size:12px"></i> Pdte.</button>
+          <button class="btn btn-ghost btn-sm" onclick="openVisModal('${v.c.id}','${v.fecha}','${v.key}')"><i class="ti ti-dots-vertical"></i></button>
+        </div>
+      </div>`);
+    });
+  }
+
+  // ─ Tratamientos puntuales ─
+  if(puntsClientes.length){
+    rows.push(`<div style="font-size:11px;font-weight:700;color:#854d0e;background:#fef9c3;border-radius:8px;padding:8px 12px;margin:12px 0 8px;display:flex;align-items:center;gap:6px"><i class="ti ti-calendar-plus" style="font-size:14px"></i> TRATAMIENTOS PUNTUALES — ${puntsClientes.length}</div>`);
+    puntsClientes.forEach(c=>{
+      const puntKey=`punt_${c.id}`;
+      const pv=DB.visitas[puntKey]||{estado:'pendiente',tecnicos:[]};
+      if(!Array.isArray(pv.tecnicos))pv.tecnicos=[];
+      if(sp&&pv.estado==='hecho')return;
+      const tecPills=pv.tecnicos.map(tid=>{const t=DB.tecnicos.find(x=>x.id===tid);return t?`<span class="vis-tec-pill"><i class="ti ti-user" style="font-size:11px"></i>${t.nombre}<button onclick="removeTec('${puntKey}','${tid}')">×</button></span>`:''}).join('');
+      rows.push(`<div class="vis-row${pv.estado==='hecho'?' done':''}" style="border-left:4px solid #d97706">
+        ${dateBadge(c.fechaInicio||'','#fef9c3','#854d0e')}
+        <div class="vis-info">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="vis-name">${c.nombre}</div>
+            <span class="badge b-puntual">Puntual</span>
+          </div>
+          <div class="vis-meta">${[c.poblacion,c.provincia].filter(Boolean).join(', ')||'Sin ubicación'}</div>
+          ${c.desc_puntual?`<div class="vis-servs"><span class="badge b-puntual"><i class="ti ti-activity" style="font-size:10px"></i> ${c.desc_puntual}</span></div>`:''}
+          <div class="vis-tec-row">${tecPills}${DB.tecnicos.length?`<select class="vis-tec-select" onchange="if(this.value){assignTecnico('${puntKey}',this.value);this.value=''}">${tOpts}</select>`:'<span style="font-size:11px;color:#9ca3af">Sin técnicos</span>'}</div>
+        </div>
+        <div class="vis-status-btns">
+          <button class="stbtn stbtn-done${pv.estado==='hecho'?' on':''}" onclick="setEst('${puntKey}','hecho')"><i class="ti ti-check" style="font-size:12px"></i> Hecho</button>
+          <button class="stbtn stbtn-pend${pv.estado!=='hecho'?' on':''}" onclick="setEst('${puntKey}','pendiente')"><i class="ti ti-clock" style="font-size:12px"></i> Pdte.</button>
+          <button class="btn btn-ghost btn-sm" onclick="openClienteModal('${c.id}')"><i class="ti ti-edit"></i></button>
+        </div>
+      </div>`);
+    });
+  }
+
+  // ─ Avisos ─
+  if(avisosClientes.length){
+    rows.push(`<div style="font-size:11px;font-weight:700;color:#991b1b;background:#fee2e2;border-radius:8px;padding:8px 12px;margin:12px 0 8px;display:flex;align-items:center;gap:6px"><i class="ti ti-bell" style="font-size:14px"></i> AVISOS — ${avisosClientes.length}</div>`);
+    avisosClientes.forEach(c=>{
+      const avisoKey=`aviso_${c.id}`;
+      const av=DB.visitas[avisoKey]||{estado:'pendiente',tecnicos:[]};
+      if(!Array.isArray(av.tecnicos))av.tecnicos=[];
+      if(sp&&av.estado==='hecho')return;
+      rows.push(`<div class="vis-row${av.estado==='hecho'?' done':''}" style="border-left:4px solid #dc2626">
+        ${dateBadge(c.fechaInicio||'','#fee2e2','#dc2626')}
+        <div class="vis-info">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="vis-name">${c.nombre}</div>
+            <span class="badge b-aviso"><i class="ti ti-bell" style="font-size:10px"></i> Aviso</span>
+          </div>
+          <div class="vis-meta">${[c.poblacion,c.provincia].filter(Boolean).join(', ')||'Sin ubicación'}</div>
+          ${c.desc_aviso?`<div style="font-size:13px;color:#374151;margin-top:4px">${c.desc_aviso}</div>`:''}
+        </div>
+        <div class="vis-status-btns">
+          <button class="stbtn stbtn-done${av.estado==='hecho'?' on':''}" onclick="setEst('${avisoKey}','hecho')"><i class="ti ti-check" style="font-size:12px"></i> Resuelto</button>
+          <button class="stbtn stbtn-pend${av.estado!=='hecho'?' on':''}" onclick="setEst('${avisoKey}','pendiente')"><i class="ti ti-clock" style="font-size:12px"></i> Pdte.</button>
+          <button class="btn btn-ghost btn-sm" onclick="openClienteModal('${c.id}')"><i class="ti ti-edit"></i></button>
+        </div>
+      </div>`);
+    });
+  }
+
+  el.innerHTML=rows.join('');
+}
+function setEst(key,estado){
+  if(!DB.visitas[key])DB.visitas[key]={tecnicos:[],fechaReal:'',notas:''};
+  DB.visitas[key].estado=estado;saveDB();renderVisitas();
+}
+
+function openVisModal(cid,fecha,key){
+  const c=DB.clientes.find(x=>x.id===cid);
+  const v=DB.visitas[key]||{estado:'pendiente',tecnicos:[],fechaReal:'',notas:''};
+  if(!Array.isArray(v.tecnicos))v.tecnicos=[];
+  document.getElementById('mv-title').textContent=c.nombre+' · '+fecha;
+  const tOpts=DB.tecnicos.map(t=>`<option value="${t.id}"${v.tecnicos.includes(t.id)?' selected':''}>${t.nombre}</option>`).join('');
+  document.getElementById('mv-body').innerHTML=`<div class="form-group" style="margin-bottom:1rem"><label class="form-label">Estado</label><select class="form-input" id="vd-est" style="width:auto"><option value="pendiente"${v.estado==='pendiente'?' selected':''}>⏳ Pendiente</option><option value="hecho"${v.estado==='hecho'?' selected':''}>✓ Hecho</option></select></div><div class="form-group" style="margin-bottom:1rem"><label class="form-label">Técnicos asignados</label>${DB.tecnicos.length?`<select class="form-input" id="vd-tecs" multiple size="${Math.min(5,DB.tecnicos.length)+1}" style="min-height:80px">${tOpts}</select><p style="font-size:11px;color:#9ca3af;margin-top:3px">Ctrl+clic para varios</p>`:'<p style="font-size:13px;color:#6b7280">Sin técnicos registrados.</p>'}</div><div class="form-group" style="margin-bottom:1rem"><label class="form-label">Fecha real de visita</label><input class="form-input" type="date" id="vd-fecha" value="${v.fechaReal||fecha}"></div><div class="form-group" style="margin-bottom:1.5rem"><label class="form-label">Notas</label><input class="form-input" type="text" id="vd-notas" value="${v.notas||''}" placeholder="Observaciones..."></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM('mv')">Cancelar</button><button class="btn btn-primary" onclick="saveVisD('${key}')"><i class="ti ti-check"></i> Guardar</button></div>`;
+  document.getElementById('mv').style.display='flex';
+}
+
+function saveVisD(key){
+  const sel=document.getElementById('vd-tecs');
+  DB.visitas[key]={estado:document.getElementById('vd-est').value,tecnicos:sel?[...sel.selectedOptions].map(o=>o.value):[],fechaReal:document.getElementById('vd-fecha').value,notas:document.getElementById('vd-notas').value};
+  saveDB();closeM('mv');renderVisitas();
+}
+
+// ══════════════════════════════════════════════════════
+// TÉCNICOS
+// ══════════════════════════════════════════════════════
+function openTecModal(id){
+  document.getElementById('mt-id').value=id||'';document.getElementById('mt-title').textContent=id?'Editar técnico':'Nuevo técnico';
+  const t=id?DB.tecnicos.find(x=>x.id===id):null;document.getElementById('mt-nom').value=t?t.nombre:'';
+  document.getElementById('mt').style.display='flex';setTimeout(()=>document.getElementById('mt-nom').focus(),50);
+}
+function saveTec(){
+  const nom=document.getElementById('mt-nom').value.trim();if(!nom){alert('El nombre es obligatorio');return;}
+  const id=document.getElementById('mt-id').value||'t_'+Date.now();
+  const idx=DB.tecnicos.findIndex(x=>x.id===id);
+  if(idx>=0)DB.tecnicos[idx]={id,nombre:nom};else DB.tecnicos.push({id,nombre:nom});
+  saveDB();closeM('mt');renderTecnicos();
+}
+function deleteTec(id){
+  const t=DB.tecnicos.find(x=>x.id===id);if(!t||!confirm('¿Eliminar a "'+t.nombre+'"?'))return;
+  DB.tecnicos=DB.tecnicos.filter(x=>x.id!==id);saveDB();renderTecnicos();
+}
+function renderTecnicos(){
+  const el=document.getElementById('lista-tecnicos');
+  if(!DB.tecnicos.length){el.innerHTML=`<div class="empty"><i class="ti ti-users-group"></i><p style="margin-bottom:1rem">Sin técnicos</p><button class="btn btn-primary" onclick="openTecModal()"><i class="ti ti-plus"></i> Añadir técnico</button></div>`;return;}
+  el.innerHTML=DB.tecnicos.map(t=>{const ini=t.nombre.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();return`<div class="tec-row"><div class="tec-avatar">${ini}</div><div style="flex:1;font-weight:500;color:#111">${t.nombre}</div><button class="btn btn-ghost btn-sm" onclick="openTecModal('${t.id}')"><i class="ti ti-edit"></i></button><button class="btn btn-ghost btn-sm" style="color:#DC2626" onclick="deleteTec('${t.id}')"><i class="ti ti-trash"></i></button></div>`;}).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// RUTAS
+// ══════════════════════════════════════════════════════
+function renderRutaSel(){
+  const mes=parseInt(document.getElementById('r-mes').value);const anyo=parseInt(document.getElementById('r-anyo').value);const prov=document.getElementById('r-prov').value;
+  renderProvincias();
+  const clis=DB.clientes.filter(c=>{if(prov&&c.provincia!==prov)return false;return getVDates(c,mes,anyo).length>0;});
+  const el=document.getElementById('ruta-sel');
+  if(!clis.length){el.innerHTML='<p style="color:#9ca3af;font-size:13px;padding:.5rem">Sin visitas para este período</p>';return;}
+  el.innerHTML=clis.map(c=>`<label class="check-row"><input type="checkbox" class="rc" value="${c.id}" checked><span style="font-weight:500;font-size:13px;color:#111">${c.nombre}</span><span style="color:#6b7280;font-size:12px;margin-left:auto">${[c.poblacion,c.provincia].filter(Boolean).join(', ')}</span></label>`).join('');
+}
+
+function calcRuta(){
+  const sel=[...document.querySelectorAll('.rc:checked')].map(x=>x.value);
+  let clis=DB.clientes.filter(c=>sel.includes(c.id));
+  clis.sort((a,b)=>(a.provincia||'').localeCompare(b.provincia||'')||(a.poblacion||'').localeCompare(b.poblacion||''));
+  if(clis.filter(c=>c.coords&&c.coords.includes(',')).length>1){
+    const pc=s=>{const p=s.split(',');return{lat:parseFloat(p[0]),lng:parseFloat(p[1])};};
+    const dist=(a,b)=>{const ac=pc(a.coords),bc=pc(b.coords);return Math.sqrt((ac.lat-bc.lat)**2+(ac.lng-bc.lng)**2);};
+    const sorted=[clis[0]];let rem=clis.slice(1);
+    while(rem.length){const last=sorted[sorted.length-1];if(!last.coords||!last.coords.includes(',')){sorted.push(rem.shift());continue;}let mD=Infinity,mI=0;rem.forEach((c,i)=>{if(c.coords&&c.coords.includes(',')){const d=dist(last,c);if(d<mD){mD=d;mI=i;}}});sorted.push(rem[mI]);rem.splice(mI,1);}
+    clis=sorted;
+  }
+  const el=document.getElementById('ruta-resultado');
+  if(!clis.length){el.innerHTML='<p style="color:#6b7280;font-size:13px">Selecciona clientes arriba</p>';return;}
+  el.innerHTML=clis.map((c,i)=>{const sb=SERVS.filter(s=>c[s.key]).map(s=>`<span class="badge ${s.bc}" style="font-size:10px">${s.label}</span>`).join('');return`<div class="route-item"><div class="route-num">${i+1}</div><div style="flex:1"><div style="font-weight:600;font-size:13px;color:#111">${c.nombre}</div><div style="font-size:12px;color:#6b7280">${[c.poblacion,c.provincia].filter(Boolean).join(', ')}</div><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:3px">${sb}</div></div>${c.telefono?`<span style="font-size:12px;color:#6b7280"><i class="ti ti-phone" style="font-size:12px"></i> ${c.telefono}</span>`:''}</div>`;}).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// IMPORTAR
+// ══════════════════════════════════════════════════════
+function handleDrop(ev){ev.preventDefault();document.getElementById('drop-zone').classList.remove('dragover');const f=ev.dataTransfer.files[0];if(f)processFile(f);}
+function handleFileInput(ev){const f=ev.target.files[0];if(f)processFile(f);ev.target.value='';}
+function processFile(file){
+  const reader=new FileReader();
+  if(file.name.toLowerCase().endsWith('.csv')){
+    reader.onload=e=>{try{showImportPreview(parseCSV(e.target.result));}catch(err){showImportError(err);}};reader.readAsText(file,'UTF-8');
+  } else {
+    reader.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});showImportPreview(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}));}catch(err){showImportError(err);}};reader.readAsArrayBuffer(file);
+  }
+}
+function parseCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
+  const sep=lines[0].includes(';')?';':lines[0].includes('\t')?'\t':',';
+  const headers=lines[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
+  return lines.slice(1).map(line=>{const vals=line.split(sep).map(v=>v.trim().replace(/^"|"$/g,''));const obj={};headers.forEach((h,i)=>obj[h]=vals[i]||'');return obj;}).filter(r=>Object.values(r).some(v=>v));
+}
+function nb(v){return['1','si','sí','yes','true','x','✓'].includes(String(v||'').toLowerCase().trim());}
+function rowToCli(r){
+  const nom=r.nombre||r.Nombre||r.NOMBRE||r.name||r.Name||'';if(!String(nom).trim())return null;
+  const c={id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2),nombre:String(nom).trim(),poblacion:String(r.poblacion||r.Poblacion||r.ciudad||'').trim(),provincia:String(r.provincia||r.Provincia||'').trim(),coords:String(r.coordenadas||r.coords||'').trim(),telefono:String(r.telefono||r.Telefono||'').trim(),fechaInicio:String(r.fecha_inicio||r.FechaInicio||'').trim(),obs:String(r.observaciones||r.obs||'').trim()};
+  SERVS.forEach(s=>{c[s.key]=nb(r[s.key]||r[s.key.charAt(0).toUpperCase()+s.key.slice(1)]);c['freq_'+s.key]='';});
+  return c;
+}
+function showImportPreview(rows){
+  const imp=rows.map(rowToCli).filter(Boolean);
+  if(!imp.length){showImportError({message:'No se encontraron filas válidas. ¿Tiene columna "nombre"?'});return;}
+  document.getElementById('import-res').innerHTML=`<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:1rem;margin-bottom:1rem"><p style="font-weight:600;color:#111;margin-bottom:.5rem"><i class="ti ti-circle-check" style="color:#16a34a"></i> ${imp.length} registros detectados</p><div style="max-height:160px;overflow-y:auto">${imp.slice(0,8).map(c=>`<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #e5e7eb;display:flex;gap:8px"><strong style="min-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.nombre}</strong><span style="color:#6b7280">${[c.poblacion,c.provincia].filter(Boolean).join(', ')}</span></div>`).join('')}${imp.length>8?`<p style="font-size:12px;color:#9ca3af;margin-top:4px">...y ${imp.length-8} más</p>`:''}</div></div><button class="btn btn-primary" onclick='doImport(${JSON.stringify(imp).replace(/</g,"&lt;").replace(/'/g,"&#39;")})'><i class="ti ti-upload"></i> Importar ${imp.length} clientes</button> <button class="btn" onclick="document.getElementById('import-res').innerHTML=''">Cancelar</button>`;
+}
+function showImportError(err){document.getElementById('import-res').innerHTML=`<div class="alert-red"><i class="ti ti-alert-triangle" style="font-size:18px;flex-shrink:0"></i><div><strong>Error</strong><br>${err.message}</div></div>`;}
+function doImport(clis){
+  const nv=clis.filter(c=>!DB.clientes.find(x=>x.nombre===c.nombre&&x.poblacion===c.poblacion));
+  DB.clientes.push(...nv);saveDB();renderAll();
+  document.getElementById('import-res').innerHTML=`<div style="background:#dcfce7;border-radius:10px;padding:1rem;color:#14532d;display:flex;align-items:center;gap:8px"><i class="ti ti-circle-check" style="font-size:20px"></i><span><strong>${nv.length}</strong> importados.${clis.length-nv.length>0?' ('+( clis.length-nv.length)+' duplicados omitidos)':''}</span></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// IMPRIMIR
+// ══════════════════════════════════════════════════════
+function printVisitas(){
+  const mes  = parseInt(document.getElementById('v-mes').value);
+  const anyo = parseInt(document.getElementById('v-anyo').value);
+  const prov = document.getElementById('v-prov').value;
+  const mesStr  = String(mes).padStart(2,'0');
+  const prefijo = `${anyo}-${mesStr}`;
+
+  // Visitas periódicas
+  let vs=[];
+  DB.clientes.forEach(c=>{
+    if(prov&&c.provincia!==prov)return;
+    getVDates(c,mes,anyo).forEach(fecha=>{
+      const key=`${c.id}_${fecha}`;
+      const v=DB.visitas[key]||{estado:'pendiente'};
+      vs.push({c,fecha,servs:getServForDate(c,fecha).map(s=>s.label).join(', '),...v});
+    });
+  });
+  vs.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  // Tratamientos puntuales del mes
+  let punts=(DB.puntuales||[]).filter(p=>p.fecha&&p.fecha.substring(0,7)===prefijo&&(!prov||p.provincia===prov)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  // Avisos del mes
+  let avisosM=(DB.avisos||[]).filter(a=>a.fecha&&a.fecha.substring(0,7)===prefijo).sort((a,b)=>{const o={urgente:0,normal:1,info:2};return(o[a.prioridad||'normal']||1)-(o[b.prioridad||'normal']||1);});
+
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>Informe ${MESES[mes-1]} ${anyo}</title><style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif;font-size:11px;padding:15px;color:#111}
+    h1{font-size:16px;margin-bottom:3px;color:#0F4C75}
+    h2{font-size:10px;color:#6b7280;margin-bottom:14px;font-weight:normal}
+    h3{font-size:12px;color:#374151;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:6px}
+    table{width:100%;border-collapse:collapse;margin-bottom:8px}
+    thead{background:#0F4C75;color:#fff}
+    th{padding:6px 8px;text-align:left;font-size:10px}
+    td{padding:5px 8px;border-bottom:1px solid #e5e7eb;font-size:11px}
+    .done{color:#16a34a;font-weight:600}.pend{color:#d97706;font-weight:600}
+    .resuelto{color:#16a34a;font-weight:600}.pendav{color:#dc2626;font-weight:600}
+    .th-punt{background:#854d0e}.th-aviso{background:#991b1b}
+    @media print{button{display:none}}
+  </style></head><body>`);
+
+  win.document.write(`<h1>Informe mensual — ${MESES[mes-1]} ${anyo}${prov?' · '+prov:''}</h1>`);
+  win.document.write(`<h2>Generado el ${new Date().toLocaleDateString('es-ES')} · Visitas: ${vs.length} · Puntuales: ${punts.length} · Avisos: ${avisosM.length}</h2>`);
+
+  // Tabla visitas periódicas
+  if(vs.length){
+    win.document.write(`<h3>📅 Visitas periódicas (${vs.length})</h3>`);
+    win.document.write(`<table><thead><tr><th>Fecha</th><th>Día</th><th>Cliente</th><th>Localidad</th><th>Provincia</th><th>Servicios</th><th>Técnico/s</th><th>Estado</th></tr></thead><tbody>`);
+    vs.forEach(v=>{
+      const tecs=(v.tecnicos||[]).map(tid=>{const t=DB.tecnicos.find(x=>x.id===tid);return t?t.nombre:'?';}).join(', ');
+      const diaSem=DIAS[new Date(v.fecha+'T00:00:00').getDay()];
+      win.document.write(`<tr><td>${v.fecha}</td><td>${diaSem}</td><td>${v.c.nombre}</td><td>${v.c.poblacion||''}</td><td>${v.c.provincia||''}</td><td>${v.servs}</td><td>${tecs}</td><td class="${v.estado==='hecho'?'done':'pend'}">${v.estado==='hecho'?'✓ Hecho':'⏳ Pendiente'}</td></tr>`);
+    });
+    win.document.write('</tbody></table>');
+  }
+
+  // Tabla tratamientos puntuales
+  if(punts.length){
+    win.document.write(`<h3>🟡 Tratamientos puntuales (${punts.length})</h3>`);
+    win.document.write(`<table><thead class="th-punt" style="background:#854d0e"><tr><th>Fecha</th><th>Día</th><th>Cliente</th><th>Localidad</th><th>Provincia</th><th>Servicio</th><th>Técnico</th><th>Estado</th></tr></thead><tbody>`);
+    punts.forEach(p=>{
+      const tecNom=p.tecnico?DB.tecnicos.find(t=>t.id===p.tecnico)?.nombre||'':'';
+      const diaSem=DIAS[new Date(p.fecha+'T00:00:00').getDay()];
+      const done=p.estado==='hecho';
+      win.document.write(`<tr><td>${p.fecha}</td><td>${diaSem}</td><td>${p.nombre}</td><td>${p.poblacion||''}</td><td>${p.provincia||''}</td><td>${p.servicio||''}</td><td>${tecNom}</td><td class="${done?'done':'pend'}">${done?'✓ Hecho':'⏳ Pendiente'}</td></tr>`);
+    });
+    win.document.write('</tbody></table>');
+  }
+
+  // Tabla avisos
+  if(avisosM.length){
+    win.document.write(`<h3>🔔 Avisos del mes (${avisosM.length})</h3>`);
+    win.document.write(`<table><thead style="background:#991b1b"><tr><th>Fecha</th><th>Cliente</th><th>Aviso</th><th>Prioridad</th><th>Notas</th><th>Estado</th></tr></thead><tbody>`);
+    avisosM.forEach(a=>{
+      const resuelto=a.resuelto===true||String(a.resuelto).toLowerCase()==='true';
+      win.document.write(`<tr><td>${a.fecha}</td><td>${a.cliente}</td><td>${a.texto}</td><td>${a.prioridad||'normal'}</td><td>${a.notas||''}</td><td class="${resuelto?'resuelto':'pendav'}">${resuelto?'✓ Resuelto':'⚠ Pendiente'}</td></tr>`);
+    });
+    win.document.write('</tbody></table>');
+  }
+
+  win.document.write('</body></html>');
+  win.document.close();
+  win.print();
+}
+function printRuta(){
+  const items=document.querySelectorAll('.route-item');if(!items.length){alert('Genera la ruta pulsando Ordenar');return;}
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>Ruta</title><style>body{font-family:Arial;padding:20px;font-size:13px}h1{color:#0F4C75;margin-bottom:16px;font-size:16px}.item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb}.num{width:28px;height:28px;border-radius:50%;background:#0F4C75;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;flex-shrink:0}</style></head><body><h1>Ruta de visitas</h1>`);
+  items.forEach((item,i)=>{const name=item.querySelector('[style*="font-weight:600"]')?.textContent||'';const loc=item.querySelectorAll('div')[2]?.textContent||'';win.document.write(`<div class="item"><div class="num">${i+1}</div><div><strong>${name}</strong><br><span style="color:#6b7280;font-size:11px">${loc}</span></div></div>`);});
+  win.document.write('</body></html>');win.document.close();win.print();
+}
+// ══════════════════════════════════════════════════════
+// TRATAMIENTOS PUNTUALES
+// ══════════════════════════════════════════════════════
+function initPuntualesSelects(){
+  const now=new Date();
+  const mO=MESES.map((m,i)=>`<option value="${i+1}"${i===now.getMonth()?' selected':''}>${m}</option>`).join('');
+  const yO=[-1,0,1,2].map(d=>{const y=now.getFullYear()+d;return`<option value="${y}"${d===0?' selected':''}>${y}</option>`}).join('');
+  const em=document.getElementById('f-punt-mes');if(em)em.innerHTML='<option value="">Todos los meses</option>'+mO;
+  const ey=document.getElementById('f-punt-anyo');if(ey)ey.innerHTML='<option value="">Todos los años</option>'+yO;
+}
+
+function openPuntualModal(id){
+  document.getElementById('punt-id').value=id||'';
+  document.getElementById('mpunt-title').textContent=id?'Editar tratamiento puntual':'Nuevo tratamiento puntual';
+  document.getElementById('punt-del-btn').style.display=id?'inline-flex':'none';
+  const p=id?DB.puntuales.find(x=>x.id===id):null;
+  document.getElementById('punt-nombre').value=p?p.nombre||'':'';
+  document.getElementById('punt-pobl').value=p?p.poblacion||'':'';
+  document.getElementById('punt-prov').value=p?p.provincia||'':'';
+  document.getElementById('punt-tel').value=p?p.telefono||'':'';
+  document.getElementById('punt-fecha').value=p?p.fecha||'':new Date().toISOString().slice(0,10);
+  document.getElementById('punt-servicio').value=p?p.servicio||'':'';
+  document.getElementById('punt-notas').value=p?p.notas||'':'';
+  // Rellenar técnicos
+  const sel=document.getElementById('punt-tecnico');
+  sel.innerHTML='<option value="">Sin asignar</option>'+DB.tecnicos.map(t=>`<option value="${t.id}"${p&&p.tecnico===t.id?' selected':''}>${t.nombre}</option>`).join('');
+  document.getElementById('mpunt').style.display='flex';
+}
+
+function savePuntual(){
+  const nom=document.getElementById('punt-nombre').value.trim();
+  if(!nom){alert('El nombre del cliente es obligatorio');return;}
+  const fecha=document.getElementById('punt-fecha').value;
+  if(!fecha){alert('La fecha es obligatoria');return;}
+  const id=document.getElementById('punt-id').value||'p_'+Date.now();
+  const p={
+    id,nombre:nom,
+    poblacion:document.getElementById('punt-pobl').value.trim(),
+    provincia:document.getElementById('punt-prov').value.trim(),
+    telefono:document.getElementById('punt-tel').value.trim(),
+    fecha,
+    servicio:document.getElementById('punt-servicio').value.trim(),
+    tecnico:document.getElementById('punt-tecnico').value,
+    notas:document.getElementById('punt-notas').value.trim(),
+    estado:'pendiente'
+  };
+  const idx=DB.puntuales.findIndex(x=>x.id===id);
+  if(idx>=0)DB.puntuales[idx]=p;else DB.puntuales.push(p);
+  saveDB();closeM('mpunt');renderPuntuales();
+  if(document.getElementById('page-visitas').classList.contains('active'))renderVisitas();
+}
+
+function deletePuntualFromModal(){
+  const id=document.getElementById('punt-id').value;
+  if(!id||!confirm('¿Eliminar este tratamiento puntual?'))return;
+  DB.puntuales=DB.puntuales.filter(x=>x.id!==id);
+  saveDB();closeM('mpunt');renderPuntuales();
+}
+
+function setPuntualEst(id,estado){
+  const p=DB.puntuales.find(x=>x.id===id);if(!p)return;
+  p.estado=estado;
+  saveDB();
+  renderPuntuales();
+  // Si estamos en visitas también actualizar
+  if(document.getElementById('page-visitas').classList.contains('active'))renderVisitas();
+}
+
+function renderPuntuales(){
+  const q=(document.getElementById('q-punt')?.value||'').toLowerCase();
+  const mes=document.getElementById('f-punt-mes')?.value||'';
+  const anyo=document.getElementById('f-punt-anyo')?.value||'';
+  let list=[...DB.puntuales].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(q)list=list.filter(p=>p.nombre.toLowerCase().includes(q)||(p.servicio||'').toLowerCase().includes(q)||(p.poblacion||'').toLowerCase().includes(q));
+  if(mes)list=list.filter(p=>p.fecha&&parseInt(p.fecha.split('-')[1])===parseInt(mes));
+  if(anyo)list=list.filter(p=>p.fecha&&p.fecha.startsWith(anyo));
+  const el=document.getElementById('lista-puntuales');
+  if(!el)return;
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><i class="ti ti-calendar-plus"></i><p style="margin-bottom:1rem">Sin tratamientos puntuales registrados</p><button class="btn btn-primary" onclick="openPuntualModal()"><i class="ti ti-plus"></i> Añadir tratamiento</button></div>`;return;
+  }
+  el.innerHTML=list.map(p=>{
+    const tecNom=p.tecnico?DB.tecnicos.find(t=>t.id===p.tecnico)?.nombre||'':'';
+    const done=p.estado==='hecho';
+    const pts=p.fecha?p.fecha.split('-'):['','',''];
+    const day=pts[2],mon=MESES_C[parseInt(pts[1])-1]||'',diaSem=p.fecha?DIAS[new Date(p.fecha+'T00:00:00').getDay()]:'';
+    return`<div class="punt-row${done?' done':''}">
+      <div class="vis-date-badge" style="background:#fef9c3">
+        <div class="vdb-day" style="color:#854d0e">${day}</div>
+        <div class="vdb-mes" style="color:#d97706">${mon}</div>
+        <div class="vdb-dia">${diaSem}</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:14px;color:#111">${p.nombre}</div>
+        <div style="font-size:12px;color:#6b7280;margin-top:1px">${[p.poblacion,p.provincia].filter(Boolean).join(', ')||'Sin ubicación'}</div>
+        ${p.servicio?`<div style="font-size:12px;margin-top:3px"><span class="badge b-puntual"><i class="ti ti-activity" style="font-size:10px"></i> ${p.servicio}</span></div>`:''}
+        ${tecNom?`<div style="font-size:12px;color:#6b7280;margin-top:3px"><i class="ti ti-user" style="font-size:12px"></i> ${tecNom}</div>`:''}
+        ${p.notas?`<div style="font-size:12px;color:#9ca3af;margin-top:2px">${p.notas}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;align-items:flex-end">
+        <button class="stbtn stbtn-done${done?' on':''}" onclick="setPuntualEst('${p.id}','hecho')"><i class="ti ti-check" style="font-size:12px"></i> Hecho</button>
+        <button class="stbtn stbtn-pend${!done?' on':''}" onclick="setPuntualEst('${p.id}','pendiente')"><i class="ti ti-clock" style="font-size:12px"></i> Pdte.</button>
+        <button class="btn btn-ghost btn-sm" onclick="openPuntualModal('${p.id}')"><i class="ti ti-edit"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// AVISOS
+// ══════════════════════════════════════════════════════
+function openAvisoModal(id){
+  document.getElementById('aviso-id').value=id||'';
+  document.getElementById('maviso-title').textContent=id?'Editar aviso':'Nuevo aviso';
+  document.getElementById('aviso-del-btn').style.display=id?'inline-flex':'none';
+  const a=id?DB.avisos.find(x=>x.id===id):null;
+  document.getElementById('aviso-cliente').value=a?a.cliente||'':'';
+  document.getElementById('aviso-texto').value=a?a.texto||'':'';
+  document.getElementById('aviso-prioridad').value=a?a.prioridad||'normal':'normal';
+  document.getElementById('aviso-fecha').value=a?a.fecha||'':new Date().toISOString().slice(0,10);
+  document.getElementById('aviso-notas').value=a?a.notas||'':'';
+  document.getElementById('maviso').style.display='flex';
+}
+
+function saveAviso(){
+  const cliente=document.getElementById('aviso-cliente').value.trim();
+  const texto=document.getElementById('aviso-texto').value.trim();
+  if(!cliente||!texto){alert('El cliente y el aviso son obligatorios');return;}
+  const id=document.getElementById('aviso-id').value||'a_'+Date.now();
+  const a={
+    id,cliente,texto,
+    prioridad:document.getElementById('aviso-prioridad').value,
+    fecha:document.getElementById('aviso-fecha').value,
+    notas:document.getElementById('aviso-notas').value.trim(),
+    resuelto:'false'
+  };
+  const existing=DB.avisos.find(x=>x.id===id);
+  if(existing){Object.assign(existing,a);}else{DB.avisos.push(a);}
+  saveDB();closeM('maviso');renderAvisos();
+  if(document.getElementById('page-visitas').classList.contains('active'))renderVisitas();
+}
+
+function deleteAvisoFromModal(){
+  const id=document.getElementById('aviso-id').value;
+  if(!id||!confirm('¿Eliminar este aviso?'))return;
+  DB.avisos=DB.avisos.filter(x=>x.id!==id);
+  saveDB();closeM('maviso');renderAvisos();
+}
+
+function toggleAviso(id){
+  const a=DB.avisos.find(x=>x.id===id);if(!a)return;
+  const cur=a.resuelto===true||String(a.resuelto).toLowerCase()==='true';
+  a.resuelto=!cur;
+  saveDB();renderAvisos();
+}
+
+function renderAvisos(){
+  const q=(document.getElementById('q-aviso')?.value||'').toLowerCase();
+  const soloActivos=document.getElementById('aviso-solo-activos')?.checked!==false;
+  let list=[...DB.avisos].sort((a,b)=>{
+    const order={urgente:0,normal:1,info:2};
+    return (order[a.prioridad]||1)-(order[b.prioridad]||1)||(b.fecha||'').localeCompare(a.fecha||'');
+  });
+  if(q)list=list.filter(a=>a.cliente.toLowerCase().includes(q)||a.texto.toLowerCase().includes(q));
+  if(soloActivos)list=list.filter(a=>!a.resuelto);
+  const el=document.getElementById('lista-avisos');
+  if(!el)return;
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><i class="ti ti-bell"></i><p style="margin-bottom:1rem">Sin avisos activos</p><button class="btn btn-primary" onclick="openAvisoModal()"><i class="ti ti-plus"></i> Añadir aviso</button></div>`;return;
+  }
+  const iconMap={urgente:'ti-alert-circle',normal:'ti-alert-triangle',info:'ti-info-circle'};
+  el.innerHTML=list.map(a=>{
+    const pts=a.fecha?a.fecha.split('-'):['','',''];
+    const day=pts[2],mon=MESES_C[parseInt(pts[1])-1]||'';
+    return`<div class="aviso-row aviso-${a.prioridad||'normal'}${a.resuelto?' resuelto':''}">
+      <div class="aviso-icon"><i class="ti ${iconMap[a.prioridad||'normal']}"></i></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:600;font-size:14px;color:#111">${a.cliente}</span>
+          ${a.fecha?`<span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:1px 7px;border-radius:20px">${day} ${mon}</span>`:''}
+          ${a.resuelto?'<span class="badge" style="background:#dcfce7;color:#14532d">✓ Resuelto</span>':''}
+        </div>
+        <div style="font-size:13px;color:#374151;margin-top:4px">${a.texto}</div>
+        ${a.notas?`<div style="font-size:12px;color:#9ca3af;margin-top:2px">${a.notas}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+        <button class="stbtn${a.resuelto?' stbtn-done on':' stbtn-done'}" onclick="toggleAviso('${a.id}')">${a.resuelto?'↩ Reabrir':'✓ Resolver'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="openAvisoModal('${a.id}')"><i class="ti ti-edit"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+</script>
+</body>
+</html>
